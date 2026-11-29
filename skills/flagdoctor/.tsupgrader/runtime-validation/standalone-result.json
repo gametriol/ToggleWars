@@ -1,0 +1,131 @@
+{
+  "planHash": "65752c77b71509259c3eaae128829a490a1f7ea8fcc951b10204eb4203edea5d",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-11-29T18:37:42.4839708Z",
+  "retryCount": 0,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 0,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "production-build",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E releasepilot@1.0.0 build\r\n\u003E npm run typecheck \u0026\u0026 npm run build:server \u0026\u0026 npm run build:client\r\n\r\n\r\n\u003E releasepilot@1.0.0 typecheck\r\n\u003E tsc -p tsconfig.server.json \u0026\u0026 tsc -p tsconfig.web.json\r\n\r\n\r\n\u003E releasepilot@1.0.0 build:server\r\n\u003E tsc -p tsconfig.server.json\r\n\r\n\r\n\u003E releasepilot@1.0.0 build:client\r\n\u003E vite build\r\n\r\n\u001B[36mvite v8.4.0 \u001B[32mbuilding client environment for production...\u001B[36m\u001B[39m\r\ntransforming...\r\n\u2713 16 modules transformed.\r\nrendering chunks...\r\ncomputing gzip size...\r\nbuild/client/index.html                   0.65 kB \u2502 gzip:  0.38 kB\r\nbuild/client/assets/index-Dzz6rnyC.css   21.08 kB \u2502 gzip:  5.69 kB\r\nbuild/client/assets/index-CviDFQQS.js   242.73 kB \u2502 gzip: 74.27 kB\r\n\r\n\u001B[32m\u2713 built in 267ms\u001B[39m\r\n",
+        "durationMs": 13956
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E releasepilot@1.0.0 test\r\n\u003E tsx --test server/*.test.ts\r\n\r\nTAP version 13\r\n# Subtest: audit endpoint returns fixture evidence without credentials\r\nok 1 - audit endpoint returns fixture evidence without credentials\r\n  ---\r\n  duration_ms: 191.5237\r\n  type: \u0027test\u0027\r\n  ...\r\n# Subtest: approval gates are ordered and never mutate Flagsmith state\r\nok 2 - approval gates are ordered and never mutate Flagsmith state\r\n  ---\r\n  duration_ms: 67.9238\r\n  type: \u0027test\u0027\r\n  ...\r\n# Subtest: stale audit approvals are rejected and approval history is persisted\r\nok 3 - stale audit approvals are rejected and approval history is persisted\r\n  ---\r\n  duration_ms: 33.1085\r\n  type: \u0027test\u0027\r\n  ...\r\n# Subtest: invalid approval payload gets a sanitized validation error\r\nok 4 - invalid approval payload gets a sanitized validation error\r\n  ---\r\n  duration_ms: 15.1974\r\n  type: \u0027test\u0027\r\n  ...\r\n# Subtest: fixture classifies cleanup candidates conservatively\r\nok 5 - fixture classifies cleanup candidates conservatively\r\n  ---\r\n  duration_ms: 74.6771\r\n  type: \u0027test\u0027\r\n  ...\r\n# Subtest: missing environment evidence cannot be classified as obsolete\r\nok 6 - missing environment evidence cannot be classified as obsolete\r\n  ---\r\n  duration_ms: 0.8469\r\n  type: \u0027test\u0027\r\n  ...\r\n# Subtest: disabled state without deprecation evidence requires review\r\nok 7 - disabled state without deprecation evidence requires review\r\n  ---\r\n  duration_ms: 0.7671\r\n  type: \u0027test\u0027\r\n  ...\r\n# Subtest: finding fingerprint changes when its evidence changes\r\nok 8 - finding fingerprint changes when its evidence changes\r\n  ---\r\n  duration_ms: 1.6614\r\n  type: \u0027test\u0027\r\n  ...\r\n# Subtest: Flagsmith inventory uses the server Admin API key and omits credentials from the result\r\nok 9 - Flagsmith inventory uses the server Admin API key and omits credentials from the result\r\n  ---\r\n  duration_ms: 37.6572\r\n  type: \u0027test\u0027\r\n  ...\r\n# Subtest: Flagsmith pagination cannot forward credentials to a different host\r\nok 10 - Flagsmith pagination cannot forward credentials to a different host\r\n  ---\r\n  duration_ms: 2.6289\r\n  type: \u0027test\u0027\r\n  ...\r\n# Subtest: Flagsmith mode fails closed when credentials are missing\r\nok 11 - Flagsmith mode fails closed when credentials are missing\r\n  ---\r\n  duration_ms: 0.3458\r\n  type: \u0027test\u0027\r\n  ...\r\n1..11\r\n# tests 11\r\n# suites 0\r\n# pass 11\r\n# fail 0\r\n# cancelled 0\r\n# skipped 0\r\n# todo 0\r\n# duration_ms 1717.4273\r\n",
+        "durationMs": 2949,
+        "testResults": {
+          "testFramework": "unknown",
+          "runnerDetectedFrom": "none",
+          "testsTotal": 0,
+          "testsPassed": 0,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": true
+        }
+      },
+      {
+        "name": "production-frontend-serves",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n\u003C!doctype html\u003E\r\n\u003Chtml lang=\u0022en\u0022\u003E\r\n  \u003Chead\u003E\r\n    \u003Cmeta charset=\u0022UTF-8\u0022 /\u003E\r\n    \u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1.0\u0022 /\u003E\r\n    \u003Cmeta name=\u0022theme-color\u0022 content=\u0022#f5f7fb\u0022 /\u003E\r\n    \u003Cmeta\r\n      name=\u0022description\u0022\r\n      content=\u0022ReleasePilot gives engineering teams an evidence-first review console for feature flag lifecycle decisions.\u0022\r\n    /\u003E\r\n    \u003Ctitle\u003EReleasePilot \u2014 Flag safety console\u003C/title\u003E\r\n    \u003Cscript type=\u0022module\u0022 crossorigin src=\u0022/assets/index-CviDFQQS.js\u0022\u003E\u003C/script\u003E\n    \u003Clink rel=\u0022stylesheet\u0022 crossorigin href=\u0022/assets/index-Dzz6rnyC.css\u0022\u003E\n  \u003C/head\u003E\r\n  \u003Cbody\u003E\r\n    \u003Cdiv id=\u0022root\u0022\u003E\u003C/div\u003E\r\r\n  \u003C/body\u003E\r\n\u003C/html\u003E\r\n\n--- server output ---\n\r\n\u003E releasepilot@1.0.0 start\r\n\u003E node --env-file-if-exists=.env build/server/server/index.js\r\n\r\n.env not found. Continuing without it.\r\nReleasePilot API listening on http://0.0.0.0:3191\r\n",
+        "durationMs": 1614
+      },
+      {
+        "name": "production-api-health",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n{\u0022status\u0022:\u0022ok\u0022,\u0022source\u0022:\u0022fixture\u0022}\n--- server output ---\n\r\n\u003E releasepilot@1.0.0 start\r\n\u003E node --env-file-if-exists=.env build/server/server/index.js\r\n\r\n.env not found. Continuing without it.\r\nReleasePilot API listening on http://0.0.0.0:3192\r\n",
+        "durationMs": 1553
+      }
+    ],
+    "executions": [
+      {
+        "source": "production-build",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "build"
+        ],
+        "cwd": "C:\\Users\\aryan\\Downloads\\Toggle Wars Remain\\flagdoctor-hackathon",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "test"
+        ],
+        "cwd": "C:\\Users\\aryan\\Downloads\\Toggle Wars Remain\\flagdoctor-hackathon",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "production-frontend-serves",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "start"
+        ],
+        "cwd": "C:\\Users\\aryan\\Downloads\\Toggle Wars Remain\\flagdoctor-hackathon",
+        "env": {
+          "HOST": "0.0.0.0",
+          "NODE_ENV": "production",
+          "PORT": "3191",
+          "RELEASEPILOT_SOURCE": "fixture",
+          "RELEASEPILOT_DB_PATH": ":memory:"
+        },
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "production-api-health",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "start"
+        ],
+        "cwd": "C:\\Users\\aryan\\Downloads\\Toggle Wars Remain\\flagdoctor-hackathon",
+        "env": {
+          "HOST": "0.0.0.0",
+          "NODE_ENV": "production",
+          "PORT": "3192",
+          "RELEASEPILOT_SOURCE": "fixture",
+          "RELEASEPILOT_DB_PATH": ":memory:"
+        },
+        "prependPath": [],
+        "platform": "win32"
+      }
+    ]
+  }
+}

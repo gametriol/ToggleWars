@@ -56,8 +56,27 @@ npm.cmd run build
 npm.cmd start
 ```
 
-`npm.cmd start` serves the production build on `127.0.0.1:3001`. Set `PORT` to
-change the API port. `RELEASEPILOT_DB_PATH` changes the SQLite file location.
+`npm.cmd start` serves the production frontend and API together on
+`127.0.0.1:3001`. Set `PORT` to change the port and `HOST` to change the bind
+address.
+
+## Deploy to Render
+
+The included [render.yaml](./render.yaml) creates a single Node web service.
+Render builds the TypeScript API and Vite frontend, then Express serves both
+from the same service. The health check uses `/api/health`; Render supplies
+`PORT` automatically, and the Blueprint binds the server to `0.0.0.0`.
+
+To use your own Flagsmith project, change `RELEASEPILOT_SOURCE` to `flagsmith`
+in the Render service's Environment settings and add `FLAGSMITH_API_KEY` and
+`FLAGSMITH_PROJECT_ID` there. Keep secrets in Render's environment settings,
+not in the repository. For local overrides, copy `.env.example` to `.env` and
+edit the values; `.env` is ignored by git.
+
+The default SQLite database is stored on the service filesystem, which Render's
+free web services do not persist across redeploys. To retain audit history,
+attach a persistent disk and set `RELEASEPILOT_DB_PATH` to a file on its mount
+path.
 
 ## Safety workflow
 

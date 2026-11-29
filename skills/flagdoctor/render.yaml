@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: releasepilot
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: NODE_ENV
+        value: production
+      - key: RELEASEPILOT_SOURCE
+        value: fixture
+      - key: RELEASEPILOT_DB_PATH
+        value: .releasepilot/releasepilot.sqlite
+      - key: FLAGSMITH_API_URL
+        value: https://api.flagsmith.com/api/v1
