@@ -1,6 +1,6 @@
-# ToggleOps — End-to-End Feature Flag Lifecycle Suite
+# ToggleWar — End-to-End Feature Flag Lifecycle Suite
 
-**ToggleOps** is a unified platform built on **Flagsmith** covering the entire feature flag lifecycle: **Experiment → AI Rollout → Self-Hosted Control → Approval-Gated Cleanup**.
+**ToggleWar** is a unified platform built on **Flagsmith** covering the entire feature flag lifecycle: **Experiment → AI Rollout → Self-Hosted Control → Approval-Gated Cleanup**.
 
 ---
 
