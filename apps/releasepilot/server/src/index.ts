@@ -8,7 +8,14 @@ import { approveAndExecute, listApprovals, reject, resolveEnv, ValidationError }
 import { getExperimentResults } from './tools.js';
 
 const app = express();
-app.use(cors({ origin: /^http:\/\/localhost:\d+$/ }));
+app.use(
+  cors({
+    origin: [
+      /^http:\/\/localhost:\d+$/,
+      'https://releasepilotweb.onrender.com',
+    ],
+  })
+);
 app.use(express.json({ limit: '100kb' }));
 
 app.get('/api/health', (_req, res) => res.json({ flagsmithConfigured: !!config.flagsmithKey, cohereConfigured: !!config.cohereKey, flagsmithApi: config.flagsmithApi, model: config.model }));
