@@ -1,0 +1,26 @@
+{
+  "name": "flaglens-cli",
+  "version": "0.1.0",
+  "description": "CLI tool for managing Flagsmith feature flags",
+  "main": "./dist/index.js",
+  "bin": {
+    "flaglens": "./bin/flaglens.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "ts-node src/index.ts",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "commander": "^11.1.0",
+    "chalk": "4.1.2",
+    "axios": "^1.6.0",
+    "cli-table3": "^0.6.3",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^18.0.0",
+    "typescript": "^5.0.0",
+    "ts-node": "^10.9.0"
+  }
+}

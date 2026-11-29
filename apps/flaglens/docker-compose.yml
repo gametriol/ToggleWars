@@ -1,0 +1,59 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: flagsmith-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: flagsmith
+      POSTGRES_USER: flagsmith
+      POSTGRES_PASSWORD: flagsmith_password
+    volumes:
+      - flagsmith_pgdata:/var/lib/postgresql/data
+    networks:
+      - flagsmith-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U flagsmith -d flagsmith"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  flagsmith:
+    image: flagsmith/flagsmith:latest
+    container_name: flagsmith-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://flagsmith:flagsmith_password@postgres:5432/flagsmith
+      DJANGO_ALLOWED_HOSTS: "*"
+      ALLOW_ADMIN_INITIATION_VIA_CLI: "true"
+      FLAGSMITH_DOMAIN: localhost:8000
+      DJANGO_SECRET_KEY: super-secret-key-change-in-production
+      ENABLE_ADMIN_ACCESS_USER_PASS: "true"
+      GUNICORN_CMD_ARGS: "--bind 0.0.0.0:8000 --workers 2 --timeout 120"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - flagsmith_data:/srv/bt
+    networks:
+      - flagsmith-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  flagsmith_pgdata:
+    driver: local
+  flagsmith_data:
+    driver: local
+
+networks:
+  flagsmith-network:
+    driver: bridge

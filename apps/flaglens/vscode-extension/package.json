@@ -1,0 +1,104 @@
+{
+  "name": "flaglens",
+  "displayName": "FlagLens - Flagsmith Feature Flag Inspector",
+  "description": "Inspect and manage Flagsmith feature flags from VS Code",
+  "version": "0.1.0",
+  "publisher": "flaglens",
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "flaglens.refreshFlags",
+        "title": "FlagLens: Refresh Flags",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "flaglens.toggleFlag",
+        "title": "FlagLens: Toggle Flag"
+      },
+      {
+        "command": "flaglens.showFlagDetail",
+        "title": "FlagLens: Show Flag Details"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "flaglens",
+          "title": "FlagLens",
+          "icon": "$(flag)"
+        }
+      ]
+    },
+    "views": {
+      "flaglens": [
+        {
+          "id": "flaglensExplorer",
+          "name": "Feature Flags"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "FlagLens",
+      "properties": {
+        "flaglens.apiUrl": {
+          "type": "string",
+          "default": "http://localhost:8000/api/v1",
+          "description": "Flagsmith API base URL"
+        },
+        "flaglens.apiToken": {
+          "type": "string",
+          "default": "",
+          "description": "Flagsmith API token for management operations"
+        },
+        "flaglens.environmentKey": {
+          "type": "string",
+          "default": "",
+          "description": "Flagsmith environment key"
+        }
+      }
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "flaglens.refreshFlags",
+          "when": "view == flaglensExplorer",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "flaglens.toggleFlag",
+          "when": "view == flaglensExplorer",
+          "group": "inline"
+        },
+        {
+          "command": "flaglens.showFlagDetail",
+          "when": "view == flaglensExplorer"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package"
+  },
+  "dependencies": {
+    "axios": "^1.6.0"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.74.0",
+    "@types/node": "^18.0.0",
+    "typescript": "^5.0.0"
+  }
+}

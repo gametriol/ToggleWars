@@ -1,0 +1,11 @@
+.env
+**/.env
+node_modules/
+**/node_modules/
+.tools/
+**/.tools/
+*.db
+*.db-shm
+*.db-wal
+dist/
+**/dist/
