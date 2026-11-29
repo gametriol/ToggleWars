@@ -10,7 +10,12 @@ router.get('/:envKey', async (req: Request, res: Response, next: NextFunction) =
       res.status(400).json({ message: 'Environment key is required', status: 400 });
       return;
     }
-    const featureStates = await flagsmithService.getFeatureStates(envKey);
+    const projectId = Number(req.query.project);
+    if (!Number.isInteger(projectId) || projectId <= 0) {
+      res.status(400).json({ message: 'A valid project query parameter is required', status: 400 });
+      return;
+    }
+    const featureStates = await flagsmithService.getFeatureStates(envKey, projectId);
     res.json(featureStates);
   } catch (error) {
     next(error);

@@ -163,11 +163,12 @@ class FlagsmithService {
     }
   }
 
-  async getEnvironments(): Promise<Environment[]> {
+  async getEnvironments(projectId: number): Promise<Environment[]> {
     try {
       const data = await this.requestWithAuthFallback<Environment[] | PaginatedResponse<Environment>>({
         method: 'GET',
         url: '/environments/',
+        params: { project: projectId },
       });
       return unwrapList(data);
     } catch (error) {
@@ -200,7 +201,7 @@ class FlagsmithService {
     }
   }
 
-  async getFeatureStates(envKey: string): Promise<FeatureState[]> {
+  async getFeatureStates(envKey: string, projectId: number): Promise<FeatureState[]> {
     try {
       const [rawStatesData, flags] = await Promise.all([
         this.requestWithAuthFallback<unknown[] | PaginatedResponse<unknown>>({
@@ -225,7 +226,7 @@ class FlagsmithService {
       // Optionally enrich full Feature descriptions if we can resolve project ID
       let featureMap = new Map<number, Feature>();
       try {
-        const envs = await this.getEnvironments();
+        const envs = await this.getEnvironments(projectId);
         const env = envs.find((e) => e.api_key === envKey);
         if (env) {
           const features = await this.getFeatures(env.project);
