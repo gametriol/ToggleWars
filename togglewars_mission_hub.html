@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOGGLE WARS // 4-Track Flagsmith Mission Hub</title>
+  <!-- Retro Arcade & Monospace Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-void: #0b0e17;
+      --bg-card: #141a29;
+      --bg-panel: #0f1422;
+      --cyan: #00f5d4;
+      --green: #39ff14;
+      --amber: #ffb703;
+      --magenta: #ff2a85;
+      --text-main: #f1f5f9;
+      --text-dim: #94a3b8;
+      --border-pixel: #2a3654;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-void);
+      color: var(--text-main);
+      font-family: 'JetBrains Mono', monospace;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(0, 245, 212, 0.12), transparent 55%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px, 24px 24px;
+      overflow-x: hidden;
+    }
+
+    /* Subtle CRT Scanline Overlay */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.2) 3px,
+        rgba(0, 0, 0, 0.2) 4px
+      );
+    }
+
+    .font-pixel {
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    .font-silk {
+      font-family: 'Silkscreen', monospace;
+    }
+
+    /* Hard-edged 8-bit Pixel Box Containers */
+    .pixel-box {
+      background-color: var(--bg-card);
+      border: 3px solid var(--border-pixel);
+      box-shadow: 6px 6px 0px #05070c;
+      position: relative;
+      transition: transform 0.12s steps(2), border-color 0.15s ease, box-shadow 0.12s steps(2);
+    }
+
+    .pixel-box:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 8px 8px 0px #05070c;
+    }
+
+    .pixel-box-cyan:hover { border-color: var(--cyan); }
+    .pixel-box-green:hover { border-color: var(--green); }
+    .pixel-box-amber:hover { border-color: var(--amber); }
+    .pixel-box-magenta:hover { border-color: var(--magenta); }
+
+    /* Stepped 8-bit Tactile Buttons */
+    .pixel-btn {
+      font-family: 'Silkscreen', monospace;
+      font-weight: 700;
+      font-size: 0.78rem;
+      line-height: 1.3;
+      padding: 0.65rem 0.95rem;
+      border: 3px solid #000;
+      box-shadow: 4px 4px 0px #000;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.08s steps(2), box-shadow 0.08s steps(2), filter 0.12s ease;
+      user-select: none;
+    }
+
+    .pixel-btn:hover {
+      filter: brightness(1.1);
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0px #000;
+    }
+
+    .pixel-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0px #000;
+    }
+
+    .btn-cyan { background-color: var(--cyan); color: #05080f; }
+    .btn-green { background-color: var(--green); color: #05080f; }
+    .btn-amber { background-color: var(--amber); color: #05080f; }
+    .btn-magenta { background-color: var(--magenta); color: #ffffff; }
+    .btn-dark {
+      background-color: #1e293b;
+      color: var(--text-main);
+      border-color: #334155;
+    }
+
+    /* Pixel Status Badges & Blinking LEDs */
+    .pixel-badge {
+      font-family: 'Silkscreen', monospace;
+      font-weight: 700;
+      font-size: 0.68rem;
+      padding: 0.3rem 0.6rem;
+      border: 2px solid currentColor;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      letter-spacing: 0.03em;
+    }
+
+    @keyframes blinkLed {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.25; }
+    }
+
+    .led-dot {
+      width: 8px;
+      height: 8px;
+      display: inline-block;
+      background-color: currentColor;
+      animation: blinkLed 1.4s infinite;
+    }
+
+    @keyframes floatFlag {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .flag-sprite {
+      animation: floatFlag 2.4s steps(4) infinite;
+    }
+
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #0b0e17; }
+    ::-webkit-scrollbar-thumb { background: #2a3654; border: 2px solid #0b0e17; }
+    ::-webkit-scrollbar-thumb:hover { background: #00f5d4; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-[#00f5d4] selection:text-[#0b0e17]">
+
+  <!-- Top Arcade Status Bar -->
+  <header class="border-b-4 border-[#1e293b] bg-[#090c14]/95 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="inline-block w-3 h-3 bg-[#39ff14] shadow-[0_0_8px_#39ff14]"></span>
+        <span class="font-pixel text-[10px] sm:text-xs text-[#00f5d4] tracking-wider">
+          SYS.READY // FLAGSMITH HACKATHON
+        </span>
+      </div>
+      <div class="flex items-center gap-4">
+        <span class="font-silk text-xs sm:text-sm text-[#ffb703]">PLAYER: ARYAN SHANDILYA</span>
+        <a
+          href="https://github.com/gametriol/ToggleWars"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 px-2.5 py-1 bg-[#161b22] border-2 border-[#30363d] hover:border-[#f0f6fc] text-[#f0f6fc] font-silk text-xs shadow-[3px_3px_0px_#000] transition-colors"
+        >
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+          </svg>
+          <span>github.com/gametriol/ToggleWars</span>
+          <span class="text-[#8b949e]">↗</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Centered Container -->
+  <main class="max-w-6xl w-full mx-auto px-4 py-10 sm:py-14 flex-1">
+
+    <!-- HERO & CENTERED QUICK-LAUNCH PORTAL -->
+    <section class="text-center max-w-4xl mx-auto mb-12">
+      <!-- 8-Bit Flag Sprite SVG -->
+      <div class="inline-flex items-center justify-center mb-5 p-3 bg-[#141a29] border-4 border-[#00f5d4] shadow-[6px_6px_0px_#000] flag-sprite">
+        <svg width="44" height="44" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="2" y="1" width="2" height="14" fill="#f1f5f9" />
+          <rect x="2" y="1" width="2" height="1" fill="#ffb703" />
+          <rect x="4" y="2" width="4" height="3" fill="#00f5d4" />
+          <rect x="8" y="3" width="4" height="3" fill="#39ff14" />
+          <rect x="12" y="2" width="2" height="3" fill="#ff2a85" />
+          <rect x="4" y="5" width="4" height="3" fill="#00bbf9" />
+          <rect x="8" y="6" width="4" height="3" fill="#ffb703" />
+          <rect x="12" y="5" width="2" height="3" fill="#9b5de5" />
+        </svg>
+      </div>
+
+      <div class="mb-3 flex flex-wrap items-center justify-center gap-2">
+        <span class="font-silk text-xs px-3 py-1 bg-[#141a29] border-2 border-[#ff2a85] text-[#ff2a85] inline-block">
+          ★ FLAGSMITH TOGGLE WARS · 4-TRACK MISSION HUB ★
+        </span>
+        <a
+          href="https://github.com/gametriol/ToggleWars"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-silk text-xs px-3 py-1 bg-[#161b22] border-2 border-[#30363d] hover:border-[#f0f6fc] text-[#f0f6fc] inline-flex items-center gap-1.5"
+        >
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+          </svg>
+          <span>SOURCE REPO: github.com/gametriol/ToggleWars ↗</span>
+        </a>
+      </div>
+
+      <h1 class="font-pixel text-2xl sm:text-4xl text-[#f1f5f9] leading-snug tracking-tight mb-4 drop-shadow-[4px_4px_0px_#000]">
+        TOGGLE WARS <span class="text-[#00f5d4]">//</span> ARCADE HUB
+      </h1>
+
+      <p class="text-sm sm:text-base text-[#94a3b8] max-w-2xl mx-auto mb-8 leading-relaxed">
+        Unified feature-flag engineering suite spanning live experimentation, Cohere v2 AI release governance, self-hosted observability, and automated obsolete flag hygiene.
+      </p>
+
+      <!-- CENTERED QUICK-LAUNCH PORTAL -->
+      <div class="pixel-box border-[#00f5d4] p-5 sm:p-6 bg-[#0f1422] text-center">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b-2 border-[#2a3654]">
+          <span class="font-pixel text-[10px] sm:text-xs text-[#00f5d4]">
+            ⚡ QUICK-LAUNCH PORTAL &amp; LIVE TELEMETRY
+          </span>
+          <button
+            id="pingAllBtn"
+            type="button"
+            onclick="pingAllServices()"
+            class="pixel-btn btn-dark !py-1.5 !px-3 !text-xs !border-[#00f5d4] !text-[#00f5d4]"
+          >
+            ⚡ PING ALL LIVE SERVICES
+          </button>
+        </div>
+
+        <!-- Render Free Tier Cold-Start Notice -->
+        <div class="mb-5 px-3.5 py-2.5 bg-[#ffb703]/10 border-2 border-[#ffb703]/70 text-left flex items-start sm:items-center gap-2.5">
+          <span class="font-pixel text-xs text-[#ffb703] shrink-0">⏳</span>
+          <p class="font-silk text-xs text-[#fde68a] leading-relaxed">
+            <strong class="text-[#ffb703]">RENDER FREE-TIER COLD START NOTICE:</strong> Live instances spin down after inactivity—initial pings or first page loads may take <strong class="text-[#f1f5f9]">~30–50 seconds</strong> to wake up.
+          </p>
+        </div>
+
+        <!-- Centered Action Links -->
+        <div class="flex flex-wrap items-center justify-center gap-3 mb-5">
+          <a
+            href="https://github.com/gametriol/ToggleWars"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="pixel-btn !bg-[#161b22] !text-[#f0f6fc] !border-[#f0f6fc]"
+          >
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+            </svg>
+            OPEN ON GITHUB ↗
+          </a>
+          <a
+            href="https://conversionlab.onrender.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="pixel-btn btn-cyan"
+          >
+            [01] CONVERSIONLAB ↗
+          </a>
+          <a
+            href="https://releasepilotweb.onrender.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="pixel-btn btn-green"
+          >
+            [02] RELEASEPILOT WEB ↗
+          </a>
+          <a
+            href="https://releasepilot-vwt9.onrender.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="pixel-btn btn-dark !border-[#39ff14] !text-[#39ff14]"
+          >
+            [02] RELEASEPILOT API ↗
+          </a>
+          <a
+            href="https://flagdoctor.onrender.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="pixel-btn btn-magenta"
+          >
+            [04] FLAGDOCTOR CONSOLE ↗
+          </a>
+        </div>
+
+        <!-- Live Endpoint Status Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-left">
+          <div data-service="conversionlab" class="bg-[#0b0e17] border border-[#2a3654] px-3 py-2 flex items-center justify-between">
+            <span class="font-silk text-xs text-[#cbd5e1]">T1: ConversionLab</span>
+            <span class="status-readout font-silk text-[11px] text-[#39ff14]">● READY</span>
+          </div>
+          <div data-service="releasepilotweb" class="bg-[#0b0e17] border border-[#2a3654] px-3 py-2 flex items-center justify-between">
+            <span class="font-silk text-xs text-[#cbd5e1]">T2: Pilot Web</span>
+            <span class="status-readout font-silk text-[11px] text-[#39ff14]">● READY</span>
+          </div>
+          <div data-service="releasepilotapi" class="bg-[#0b0e17] border border-[#2a3654] px-3 py-2 flex items-center justify-between">
+            <span class="font-silk text-xs text-[#cbd5e1]">T2: Pilot API</span>
+            <span class="status-readout font-silk text-[11px] text-[#39ff14]">● READY</span>
+          </div>
+          <div data-service="flagdoctor" class="bg-[#0b0e17] border border-[#2a3654] px-3 py-2 flex items-center justify-between">
+            <span class="font-silk text-xs text-[#cbd5e1]">T4: FlagDoctor</span>
+            <span class="status-readout font-silk text-[11px] text-[#39ff14]">● READY</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4-TRACK MISSION CARTRIDGE CARDS -->
+    <section aria-label="Hackathon Tracks">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+        <h2 class="font-pixel text-xs sm:text-sm text-[#f1f5f9]">
+          <span class="text-[#ffb703]">■</span> MISSION CARTRIDGES (4 TRACKS)
+        </h2>
+        <span class="font-silk text-xs text-[#94a3b8]">
+          3 LIVE ON RENDER (FREE TIER) · 1 LOCAL DOCKER COMPOSE STACK
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- TRACK 01: CONVERSIONLAB -->
+        <article class="pixel-box pixel-box-cyan p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="font-silk text-xs font-bold text-[#00f5d4]">TRACK 01 // EXPERIMENTATION</span>
+              <span class="pixel-badge text-[#39ff14] bg-[#39ff14]/10">
+                <span class="led-dot"></span> LIVE ON RENDER
+              </span>
+            </div>
+
+            <h3 class="font-pixel text-base sm:text-lg text-[#f1f5f9] mb-3">
+              CONVERSIONLAB
+            </h3>
+
+            <p class="text-sm text-[#cbd5e1] leading-relaxed mb-4">
+              Live experimentation and funnel telemetry engine powered by Flagsmith multivariate flags and remote config. Simulates user cohorts in real time, tracks conversion funnel lift across variants, and toggles UI/checkout flows without redeploying code.
+            </p>
+
+            <ul class="text-xs text-[#94a3b8] space-y-1.5 mb-5 border-l-2 border-[#00f5d4] pl-3">
+              <li>▸ Real-time Flagsmith multivariate split &amp; remote config evaluation</li>
+              <li>▸ Live conversion funnel telemetry &amp; statistical uplift scoring</li>
+              <li>▸ Instant cohort simulation &amp; zero-downtime experiment toggling</li>
+            </ul>
+
+            <div class="flex flex-wrap gap-2 mb-5">
+              <span class="text-[11px] px-2 py-0.5 bg-[#0b0e17] border border-[#00f5d4]/50 text-[#00f5d4]">Flagsmith SDK</span>
+              <span class="text-[11px] px-2 py-0.5 bg-[#0b0e17] border border-[#2a3654] text-[#cbd5e1]">React</span>
+              <span class="text-[11px] px-2 py-0.5 bg-[#0b0e17] border border-[#2a3654] text-[#cbd5e1]">Node.js</span>
+              <span class="text-[11px] px-2 py-0.5 bg-[#0b0e17] border border-[#2a3654] text-[#cbd5e1]">Funnel Telemetry</span>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t-2 border-[#2a3654] flex flex-wrap items-center gap-2.5">
+            <a
+              href="https://conversionlab.onrender.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pixel-btn btn-cyan"
+            >
+              OPEN LIVE APP ↗
+            </a>
+            <a
+              href="https://github.com/gametriol/ToggleWars"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pixel-btn !bg-[#161b22] !text-[#f0f6fc] !border-[#30363d] hover:!border-[#f0f6fc]"
+            >
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+              </svg>
+              SOURCE REPO ↗
+            </a>
+            <button
+              type="button"
+              onclick="copyUrl('https://conversionlab.onrender.com', 'ConversionLab URL')"
+              class="pixel-btn btn-dark"
+            >
+              COPY URL
+            </button>
+          </div>
+        </article>
+
+        <!-- TRACK 02: RELEASEPILOT -->
+        <article class="pixel-box pixel-box-green p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="font-silk text-xs font-bold text-[#39ff14]">TRACK 02 // AI RELEASE GOVERNANCE</span>
+              <span class="pixel-badge text-[#39ff14] bg-[#39ff14]/10">
+                <span class="led-dot"></span> LIVE (WEB + API)
+              </span>
+            </div>
+
+            <h3 class="font-pixel text-base sm:text-lg text-[#f1f5f9] mb-3">
+              RELEASEPILOT
+            </h3>
+
+            <p class="text-sm text-[#cbd5e1] leading-relaxed mb-4">
+              AI release governance agent powered by <strong class="text-[#39ff14]">Cohere Chat API v2</strong>. Enforces proposal-only flag mutations—staging rollout plans, percentage shifts, and segment overrides behind mandatory human approval gates and persistent SQLite audit logs.
+            </p>
+
+            <ul class="text-xs text-[#94a3b8] space-y-1.5 mb-5 border-l-2 border-[#39ff14] pl-3">
+              <li>▸ Proposal-only AI mutations: AI drafts plans, humans hold the keys</li>
+              <li>▸ Append-only SQLite audit log tracking every approval gate</li>
+              <li>▸ Split production architecture: React Web + Express/Cohere v2 API</li>
+            </ul>
+
+            <div class="flex flex-wrap gap-2 mb-5">
+              <span class="text-[11px] px-2 py-0.5 bg-[#0b0e17] border border-[#39ff14]/50 text-[#39ff14]">Cohere Chat API v2</span>
+              <span class="text-[11px] px-2 py-0.5 bg-[#0b0e17] border border-[#2a3654] text-[#cbd5e1]">Express</span>
+              <span class="text-[11px] px-2 py-0.5 bg-[#0b0e17] border border-[#2a3654] text-[#cbd5e1]">React</span>
+              <span class="text-[11px] px-2 py-0.5 bg-[#0b0e17] border border-[#2a3654] text-[#cbd5e1]">SQLite Audit Log</span>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t-2 border-[#2a3654] flex flex-wrap items-center gap-2.5">
+            <a
+              href="https://releasepilotweb.onrender.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pixel-btn btn-green"
+            >
+              WEB CONSOLE ↗
+            </a>
+            <a
+              href="https://releasepilot-vwt9.onrender.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pixel-btn btn-dark !border-[#39ff14] !text-[#39ff14]"
+            >
+              LIVE API ↗
+            </a>
+            <a
+              href="https://github.com/gametriol/ToggleWars"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pixel-btn !bg-[#161b22] !text-[#f0f6fc] !border-[#30363d] hover:!border-[#f0f6fc]"
+            >
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+              </svg>
+              SOURCE REPO ↗
+            </a>
+          </div>
+        </article>
+
+        <!-- TRACK 03: FLAGLENS (LOCAL DOCKER / AWS BILLING HOLD) -->
+        <article class="pixel-box pixel-box-amber p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="font-silk text-xs font-bold text-[#ffb703]">TRACK 03 // SELF-HOSTED OPS</span>
+              <span class="pixel-badge text-[#ffb703] bg-[#ffb703]/10">
+                <span class="led-dot"></span> LOCAL DOCKER // AWS HOLD
+              </span>
+            </div>
+
+            <h3 class="font-pixel text-base sm:text-lg text-[#f1f5f9] mb-3">
+              FLAGLENS
+            </h3>
+
+            <div class="bg-[#ffb703]/10 border-2 border-[#ffb703] p-3 mb-4">
+              <div class="font-silk text-xs font-bold text-[#ffb703] mb-1">
+                ⚠ OFFLINE ON CLOUD — AWS EC2 BILLING / CREDIT CONSTRAINTS
+              </div>
+              <p class="text-xs text-[#fde68a] leading-relaxed">
+                Public cloud hosting for this multi-container stack is paused due to AWS EC2 billing/credit limits. Runs locally in one command via Docker Compose + self-hosted Flagsmith + React dashboard.
+              </p>
+            </div>
+
+            <p class="text-sm text-[#cbd5e1] leading-relaxed mb-4">
+              Self-hosted Flagsmith observability dashboard wired via Docker Compose (Flagsmith API/UI, PostgreSQL, Redis, and React frontend) to inspect environment drift, segment/identity overrides, and stale rollouts across environments.
+            </p>
+
+            <div class="flex flex-wrap gap-2 mb-5">
+              <span class="text-[11px] px-2 py-0.5 bg-[#0b0e17] border border-[#ffb703]/50 text-[#ffb703]">Docker Compose</span>
+              <span class="text-[11px] px-2 py-0.5 bg-[#0b0e17] border border-[#2a3654] text-[#cbd5e1]">Self-Hosted Flagsmith</span>
+              <span class="text-[11px] px-2 py-0.5 bg-[#0b0e17] border border-[#2a3654] text-[#cbd5e1]">PostgreSQL + Redis</span>
+              <span class="text-[11px] px-2 py-0.5 bg-[#0b0e17] border border-[#2a3654] text-[#cbd5e1]">React</span>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t-2 border-[#2a3654] flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onclick="toggleDockerModal(true)"
+              class="pixel-btn btn-amber"
+            >
+              DOCKER QUICKSTART
+            </button>
+            <a
+              href="https://github.com/gametriol/ToggleWars"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pixel-btn !bg-[#161b22] !text-[#f0f6fc] !border-[#30363d] hover:!border-[#f0f6fc]"
+            >
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+              </svg>
+              SOURCE REPO ↗
+            </a>
+          </div>
+        </article>
+
+        <!-- TRACK 04: FLAGDOCTOR -->
+        <article class="pixel-box pixel-box-magenta p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span class="font-silk text-xs font-bold text-[#ff2a85]">TRACK 04 // FLAG HYGIENE AGENT</span>
+              <span class="pixel-badge text-[#39ff14] bg-[#39ff14]/10">
+                <span class="led-dot"></span> LIVE ON RENDER
+              </span>
+            </div>
+
+            <h3 class="font-pixel text-base sm:text-lg text-[#f1f5f9] mb-3">
+              FLAGDOCTOR
+            </h3>
+
+            <p class="text-sm text-[#cbd5e1] leading-relaxed mb-4">
+              Automated obsolete flag hygiene &amp; audit console. Combines Flagsmith CLI v2+, static git/grep code reference scanning, and SQLite persistence across a 3-stage approval-gated workflow to classify and safely retire stale feature flags.
+            </p>
+
+            <ul class="text-xs text-[#94a3b8] space-y-1.5 mb-5 border-l-2 border-[#ff2a85] pl-3">
+              <li>▸ Classifies flags: Full Rollout, Retired, Kill Switch, In-Flight, Review</li>
+              <li>▸ 3-stage human sign-off: Code Cleanup → PR Ready → Archive Flag</li>
+              <li>▸ Single-service Express + React + SQLite audit console</li>
+            </ul>
+
+            <div class="flex flex-wrap gap-2 mb-5">
+              <span class="text-[11px] px-2 py-0.5 bg-[#0b0e17] border border-[#ff2a85]/50 text-[#ff2a85]">Flagsmith CLI v2+</span>
+              <span class="text-[11px] px-2 py-0.5 bg-[#0b0e17] border border-[#2a3654] text-[#cbd5e1]">Express + React</span>
+              <span class="text-[11px] px-2 py-0.5 bg-[#0b0e17] border border-[#2a3654] text-[#cbd5e1]">SQLite</span>
+              <span class="text-[11px] px-2 py-0.5 bg-[#0b0e17] border border-[#2a3654] text-[#cbd5e1]">Approval Gates</span>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t-2 border-[#2a3654] flex flex-wrap items-center gap-2.5">
+            <a
+              href="https://flagdoctor.onrender.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pixel-btn btn-magenta"
+            >
+              OPEN AUDIT CONSOLE ↗
+            </a>
+            <a
+              href="https://github.com/gametriol/ToggleWars"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pixel-btn !bg-[#161b22] !text-[#f0f6fc] !border-[#30363d] hover:!border-[#f0f6fc]"
+            >
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+              </svg>
+              SOURCE REPO ↗
+            </a>
+            <button
+              type="button"
+              onclick="copyUrl('https://flagdoctor.onrender.com/', 'FlagDoctor URL')"
+              class="pixel-btn btn-dark"
+            >
+              COPY URL
+            </button>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Retro Footer -->
+  <footer class="border-t-4 border-[#1e293b] bg-[#090c14] py-6 text-center px-4">
+    <p class="font-silk text-xs text-[#94a3b8] leading-relaxed mb-2">
+      FLAGSMITH TOGGLE WARS HACKATHON · BUILT BY <span class="text-[#00f5d4]">ARYAN SHANDILYA</span> ·
+      <a
+        href="https://github.com/gametriol/ToggleWars"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 text-[#f0f6fc] hover:text-[#00f5d4] underline underline-offset-4"
+      >
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+        </svg>
+        <span>github.com/gametriol/ToggleWars ↗</span>
+      </a>
+    </p>
+    <p class="font-silk text-[11px] text-[#ffb703]/90">
+      ⏳ Hosted on Render free tier — cold-start wake-up may take ~30–50 seconds on initial ping or visit.
+    </p>
+  </footer>
+
+  <!-- Track 03 Docker Quickstart Modal -->
+  <div
+    id="dockerModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="dockerModalTitle"
+  >
+    <div class="pixel-box border-[#ffb703] max-w-2xl w-full p-6 bg-[#141a29]">
+      <div class="flex items-center justify-between gap-3 mb-4 pb-3 border-b-2 border-[#2a3654]">
+        <h3 id="dockerModalTitle" class="font-pixel text-xs sm:text-sm text-[#ffb703]">
+          TRACK 03 // FLAGLENS LOCAL DOCKER QUICKSTART
+        </h3>
+        <button
+          type="button"
+          onclick="toggleDockerModal(false)"
+          class="pixel-btn btn-dark !py-1 !px-2.5"
+          aria-label="Close modal"
+        >
+          ✕
+        </button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-[#cbd5e1] mb-4 leading-relaxed">
+        Cloud hosting is paused due to AWS EC2 billing/credit constraints. Spin up the self-hosted Flagsmith + FlagLens stack locally with Docker Compose:
+      </p>
+
+      <pre class="bg-[#0b0e17] border-2 border-[#2a3654] p-4 text-xs text-[#39ff14] overflow-x-auto mb-4 leading-relaxed"><code>git clone https://github.com/gametriol/ToggleWars.git
+cd ToggleWars
+docker compose up -d
+docker compose ps</code></pre>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onclick="copyUrl('git clone https://github.com/gametriol/ToggleWars.git && cd ToggleWars && docker compose up -d', 'Docker Compose Command')"
+          class="pixel-btn btn-amber"
+        >
+          COPY COMMAND
+        </button>
+        <a
+          href="https://github.com/gametriol/ToggleWars"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="pixel-btn btn-dark"
+        >
+          OPEN REPO ON GITHUB ↗
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pixel Toast Notification -->
+  <div
+    id="pixelToast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 hidden bg-[#0b0e17] border-3 border-[#39ff14] text-[#39ff14] px-4 py-3 shadow-[5px_5px_0px_#000] font-silk text-xs font-bold"
+  >
+    ✓ COPIED TO CLIPBOARD!
+  </div>
+
+  <script>
+    let toastTimer = null;
+
+    function showToast(message) {
+      const toast = document.getElementById("pixelToast");
+      toast.textContent = "✓ " + message;
+      toast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 2600);
+    }
+
+    function copyUrl(text, label) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast((label || "LINK") + " COPIED!");
+      } catch (err) {
+        showToast("COPY: " + text);
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function toggleDockerModal(open) {
+      const modal = document.getElementById("dockerModal");
+      if (open) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      } else {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") toggleDockerModal(false);
+    });
+
+    document.getElementById("dockerModal").addEventListener("click", (event) => {
+      if (event.target.id === "dockerModal") toggleDockerModal(false);
+    });
+
+    const liveTargets = [
+      { key: "conversionlab", url: "https://conversionlab.onrender.com" },
+      { key: "releasepilotweb", url: "https://releasepilotweb.onrender.com" },
+      { key: "releasepilotapi", url: "https://releasepilot-vwt9.onrender.com" },
+      { key: "flagdoctor", url: "https://flagdoctor.onrender.com/" },
+    ];
+
+    async function pingSingleService(target) {
+      const row = document.querySelector(`[data-service="${target.key}"] .status-readout`);
+      if (!row) return;
+      row.textContent = "◌ WAKING (~30-50s)...";
+      row.className = "status-readout font-silk text-[11px] text-[#ffb703]";
+      const start = performance.now();
+      try {
+        await fetch(target.url, { mode: "no-cors", cache: "no-store" });
+        const ms = Math.max(1, Math.round(performance.now() - start));
+        row.textContent = `● ONLINE (${ms}ms)`;
+        row.className = "status-readout font-silk text-[11px] text-[#39ff14]";
+      } catch (err) {
+        row.textContent = "▲ TIMEOUT";
+        row.className = "status-readout font-silk text-[11px] text-[#ff2a85]";
+      }
+    }
+
+    async function pingAllServices() {
+      const btn = document.getElementById("pingAllBtn");
+      btn.disabled = true;
+      btn.textContent = "◌ WAKING RENDER (~30-50s)...";
+      showToast("WAKING RENDER INSTANCES (~30-50s COLD START)...");
+      await Promise.all(liveTargets.map((target) => pingSingleService(target)));
+      btn.disabled = false;
+      btn.textContent = "⚡ PING ALL LIVE SERVICES";
+      showToast("LIVE ENDPOINT SCAN COMPLETE!");
+    }
+  </script>
+</body>
+</html>
