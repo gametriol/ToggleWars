@@ -27,10 +27,10 @@ if (existsSync(clientDir)) {
   app.get("*path", (_req, res) => res.sendFile(resolve(clientDir, "index.html")));
 }
 
-const server = app.listen(config.PORT, "127.0.0.1", () => {
-  console.log(`ReleasePilot API listening on http://127.0.0.1:${config.PORT}`);
+const host = process.env.HOST || "0.0.0.0";
+const server = app.listen(config.PORT, host, () => {
+  console.log(`FlagDoctor API listening on http://${host}:${config.PORT}`);
 });
-
 function shutdown() {
   server.close(() => {
     store.close();
