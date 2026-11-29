@@ -24,8 +24,11 @@ const gateLabels: Record<ApprovalGate, string> = {
   archive: "Archive",
 };
 
+const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/+$/, "");
+
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, {
+  const normalizedUrl = url.startsWith("/") ? url : `/${url}`;
+  const response = await fetch(`${API_BASE}${normalizedUrl}`, {
     ...init,
     headers: { "Content-Type": "application/json", ...init?.headers },
   });
